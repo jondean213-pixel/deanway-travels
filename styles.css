@@ -189,6 +189,10 @@ h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin-bottom: 8px; }
 .form-section .section-sub { color: rgba(255, 255, 255, 0.8); }
 #lead-form { max-width: 680px; }
 #lead-form label { display: block; font-weight: 600; margin-bottom: 16px; color: #fff; }
+/* LAYER B — Help Desk intake: the subject field is hidden until the
+   "I need help" interest is picked. (Needed because the display:block
+   above would otherwise override the [hidden] attribute.) */
+#lead-form #subject-wrap[hidden] { display: none; }
 #lead-form input, #lead-form select, #lead-form textarea {
   display: block; width: 100%; margin-top: 6px; padding: 13px 14px;
   border: 2px solid #dfe3ec; border-radius: 10px; font-size: 1rem; font-family: inherit;

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ticket Status — DeanWay Travels</title>
+<meta name="description" content="Check the status of your DeanWay Travels help ticket.">
+<link rel="stylesheet" href="styles.css?v=4">
+<style>
+  /* Ticket status page — navy #0B1F3A + gold #C9A227, matching the site. */
+  .status-page { max-width: 680px; margin: 0 auto; }
+  .status-card {
+    background: #fff; border: 1px solid #dfe3ec; border-radius: 14px;
+    padding: 28px; box-shadow: 0 8px 28px rgba(11, 31, 58, 0.14);
+  }
+  .status-card label { display: block; font-weight: 600; margin-bottom: 16px; color: #0B1F3A; }
+  .status-card input {
+    display: block; width: 100%; margin-top: 6px; padding: 13px 14px;
+    border: 2px solid #dfe3ec; border-radius: 10px; font-size: 1rem; font-family: inherit;
+    background: #faf7f0; color: #1c2333;
+  }
+  .status-card input:focus { outline: none; border-color: #C9A227; background: #fff; }
+  .status-result { margin-top: 24px; }
+  .status-badge {
+    display: inline-block; padding: 6px 14px; border-radius: 999px;
+    font-weight: 700; font-size: 0.95rem; color: #fff; text-transform: capitalize;
+  }
+  .status-badge.open { background: #b3261e; }
+  .status-badge.in-progress { background: #0B1F3A; }
+  .status-badge.waiting { background: #C9A227; color: #0B1F3A; }
+  .status-badge.resolved { background: #2e7d32; }
+  .status-details { margin-top: 16px; }
+  .status-details dt { font-weight: 700; color: #0B1F3A; margin-top: 10px; }
+  .status-details dd { margin: 0; color: #1c2333; }
+  .status-note { margin-top: 24px; color: #5a6478; font-size: 0.95rem; }
+  .status-error { color: #b3261e; font-weight: 600; margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html#top">
+      <span class="brand-mark">DW</span>
+      <span class="brand-text">DeanWay <em>Travels</em></span>
+    </a>
+    <nav class="nav">
+      <a href="index.html#services">Services</a>
+      <a href="index.html#group-cruise">Sail with Jon</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+    <a class="btn btn-call" href="tel:+18123064385">📞 812.306.4385</a>
+  </div>
+</header>
+
+<main>
+  <section class="section">
+    <div class="wrap status-page">
+      <p class="kicker">DeanWay Travels</p>
+      <h1>Check your ticket status</h1>
+      <p class="section-sub">Enter the ticket number Jon gave you and the email you used when you asked for help.</p>
+
+      <div class="status-card">
+        <form id="status-form">
+          <label>Ticket number *
+            <input type="text" name="ticket" id="ticket" required autocomplete="off" placeholder="e.g. 12" inputmode="numeric">
+          </label>
+          <label>Email *
+            <input type="email" name="email" id="email" required autocomplete="email" placeholder="you@email.com">
+          </label>
+          <button type="submit" class="btn btn-gold btn-submit" id="status-btn">Check Status</button>
+        </form>
+        <div class="status-result" id="status-result" aria-live="polite"></div>
+      </div>
+
+      <p class="status-note">This page shows your ticket's status only — it does not show the message thread, and you can't reply here. To add anything to your ticket, use the <a href="index.html#quote">help form</a>, email <a href="mailto:jon@deanwaytravel.com">jon@deanwaytravel.com</a>, or call/text Jon at <a href="tel:+18123064385"><strong>812.306.4385</strong></a>.</p>
+      <p class="status-note"><a href="index.html">← Back to DeanWay Travels</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><strong>DeanWay Travels</strong> — Your Journey, your memories, your way.</p>
+    <p class="fine">Jon Dean, independent agent with Cruise Brothers · IATA 41751032<br>© 2026 DeanWay Travels. All rights reserved.</p>
+  </div>
+</footer>
+
+<script>
+/* Ticket status lookup — plain script, same style as site.js.
+ *
+ * Calls /.netlify/functions/ticket-status?ticket=N&email=... and renders
+ * the result. Expected response shape from the Command Center doGet:
+ *   { "found": true, "ticket": { "id": N, "status": "open",
+ *     "subject": "...", "business": "travels",
+ *     "created_at": "...", "updated_at": "..." } }
+ * or { "found": false } when nothing matches. Field names are read
+ * defensively (ticket object or flat fields) so a small doGet change
+ * does not blank the page.
+ */
+(function () {
+  var form = document.getElementById('status-form');
+  var result = document.getElementById('status-result');
+  var btn = document.getElementById('status-btn');
+  if (!form || !result) return;
+
+  var BADGE_CLASS = {
+    'open': 'open',
+    'in progress': 'in-progress',
+    'waiting on jon': 'waiting',
+    'resolved': 'resolved'
+  };
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var ticket = document.getElementById('ticket').value.trim();
+    var email = document.getElementById('email').value.trim();
+    if (!ticket || !email) {
+      result.innerHTML = '<p class="status-error">Please enter your ticket number and email.</p>';
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Checking…';
+    result.innerHTML = '';
+
+    fetch('/.netlify/functions/ticket-status?ticket=' + encodeURIComponent(ticket) +
+          '&email=' + encodeURIComponent(email))
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        btn.disabled = false;
+        btn.textContent = 'Check Status';
+        render(data);
+      })
+      .catch(function () {
+        btn.disabled = false;
+        btn.textContent = 'Check Status';
+        result.innerHTML = '<p class="status-error">Hmm, that didn\'t go through. Please call or text <a href="tel:+18123064385"><strong>812.306.4385</strong></a> and Jon will check it for you.</p>';
+      });
+  });
+
+  function render(data) {
+    var t = (data && data.ticket) || data || {};
+    var found = data && data.found !== false && (t.status || t.id || t.ticket_number);
+    if (!found) {
+      result.innerHTML = '<p class="status-error">We couldn\'t find that ticket — check the number and email, or call/text Jon at 812.306.4385.</p>';
+      return;
+    }
+    var status = String(t.status || 'open').toLowerCase();
+    var badgeClass = BADGE_CLASS[status] || 'in-progress';
+    var html = '<span class="status-badge ' + badgeClass + '">' + escapeHtml(t.status || 'open') + '</span>' +
+      '<dl class="status-details">' +
+      '<dt>Ticket</dt><dd>#' + escapeHtml(t.id || t.ticket_number || t.ticket || '') + '</dd>' +
+      '<dt>Subject</dt><dd>' + escapeHtml(t.subject || '—') + '</dd>' +
+      '<dt>Business</dt><dd>' + escapeHtml(t.business || 'travels') + '</dd>' +
+      '<dt>Opened</dt><dd>' + escapeHtml(fmtDate(t.created_at || t.opened || t.opened_at)) + '</dd>' +
+      '<dt>Last updated</dt><dd>' + escapeHtml(fmtDate(t.updated_at || t.updated || t.created_at)) + '</dd>' +
+      '</dl>';
+    result.innerHTML = html;
+  }
+
+  function fmtDate(v) {
+    if (!v) return '—';
+    var d = new Date(v);
+    return isNaN(d.getTime()) ? String(v) : d.toLocaleString();
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+})();
+</script>
+</body>
+</html>

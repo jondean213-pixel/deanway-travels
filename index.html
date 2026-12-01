@@ -164,7 +164,7 @@
     <div class="wrap">
       <h2>Get a free quote</h2>
       <p class="section-sub">Tell me what you're dreaming about — I'll be in touch personally.</p>
-      <form id="lead-form" novalidate>
+      <form id="lead-form">
         <div class="field-row">
           <label>Full name *
             <input type="text" name="name" required autocomplete="name" placeholder="Jane Smith">
@@ -173,8 +173,8 @@
             <input type="tel" name="phone" required autocomplete="tel" placeholder="(555) 123-4567">
           </label>
         </div>
-        <label>Email
-          <input type="email" name="email" autocomplete="email" placeholder="you@email.com">
+        <label>Email *
+          <input type="email" name="email" required autocomplete="email" placeholder="you@email.com">
         </label>
         <div class="field-row">
           <label>I'm interested in
@@ -184,6 +184,7 @@
               <option value="sail-with-jon">⛵ Sail with Jon group cruise (June 2027)</option>
               <option value="honeymoon">Honeymoon / celebration</option>
               <option value="group">Group travel</option>
+              <option value="help">I need help with a trip / booking</option>
               <option value="other">Something else</option>
             </select>
           </label>
@@ -191,6 +192,9 @@
             <input type="text" name="dates" placeholder="e.g. Spring 2027, flexible">
           </label>
         </div>
+        <label id="subject-wrap" hidden>What is the help about? *
+          <input type="text" name="subject" id="subject" placeholder="e.g. Change my sailing date" maxlength="120">
+        </label>
         <label>Anything I should know?
           <textarea name="message" rows="4" placeholder="Who's traveling, budget range, must-haves…"></textarea>
         </label>
@@ -211,6 +215,7 @@
         <a class="contact-card" href="mailto:roman@deanwaytravel.com"><span class="card-icon">✉️</span><strong>Roman</strong><span>roman@deanwaytravel.com</span></a>
         <a class="contact-card" href="mailto:hark@deanwaytravel.com"><span class="card-icon">✉️</span><strong>Hark</strong><span>hark@deanwaytravel.com</span></a>
         <a class="contact-card" href="https://deanwaytravel.cruisebrothers.com" target="_blank" rel="noopener"><span class="card-icon">🌐</span><strong>Book online</strong><span>Cruise Brothers site</span></a>
+        <a class="contact-card" href="ticket-status.html"><span class="card-icon">🎫</span><strong>Ticket status</strong><span>Check your help ticket</span></a>
       </div>
       <div class="socials">
         <a href="https://instagram.com/deanwaytravels" target="_blank" rel="noopener" aria-label="Instagram">📸 Instagram</a>
@@ -233,3 +238,4 @@
 <script src="site.js"></script>
 </body>
 </html>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="896b55dd-1fc3-4102-8e95-dd6c6cac4e66" data-app-host="app.netlify.com" data-account-tier="free"></script>

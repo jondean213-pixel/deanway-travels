@@ -7,17 +7,43 @@
  */
 var COMMAND_CENTER_URL = "https://script.google.com/macros/s/AKfycbw_qVZWlqwZgmK0D1LeK-D8RJUQGmvRGDVgkzg2MDxKN5yT768-TuXmc0x6Fpc0Q_mu/exec";
 
+// LAYER A — SENTINEL_SECRET rollout (first deploy; keep separable).
+// The Command Center Sentinel gate checks this `secret` field when the
+// SENTINEL_SECRET Script Property is set. The value below is the live
+// secret and must match the Script Property exactly.
+var SENTINEL_SECRET = "1d29710f29bf66dba914bda2bb098f39";
+
 (function () {
   // Pre-select interest when coming from the "Sail with Jon" button
   document.querySelectorAll('[data-interest]').forEach(function (el) {
     el.addEventListener('click', function () {
       var sel = document.getElementById('interest');
       if (sel) sel.value = el.getAttribute('data-interest');
+      updateSubjectVisibility();
     });
   });
 
   var form = document.getElementById('lead-form');
   if (!form) return;
+
+  // LAYER B — Help Desk intake: show the subject field only when the
+  // "I need help" interest is picked; hide it (and drop its value)
+  // for every other interest so lead submissions are unchanged.
+  var interestSel = document.getElementById('interest');
+  var subjectWrap = document.getElementById('subject-wrap');
+  function updateSubjectVisibility() {
+    if (!interestSel || !subjectWrap) return;
+    var isHelp = interestSel.value === 'help';
+    subjectWrap.hidden = !isHelp;
+    if (!isHelp) {
+      var subjectInput = document.getElementById('subject');
+      if (subjectInput) subjectInput.value = '';
+    }
+  }
+  if (interestSel) {
+    interestSel.addEventListener('change', updateSubjectVisibility);
+    updateSubjectVisibility();
+  }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -26,10 +52,25 @@ var COMMAND_CENTER_URL = "https://script.google.com/macros/s/AKfycbw_qVZWlqwZgmK
     new FormData(form).forEach(function (v, k) { data[k] = v.trim(); });
     data.source = 'deanwaytravel.com website';
     data.submitted_at = new Date().toISOString();
+    // LAYER A — SENTINEL_SECRET rollout: one added field, nothing else changes.
+    data.secret = SENTINEL_SECRET;
 
-    if (!data.name || !data.phone) {
-      note('Please add your name and phone so Jon can reach you.', true);
+    if (!data.name || !data.phone || !data.email) {
+      note('Please add your name, phone, and email so Jon can reach you.', true);
       return;
+    }
+
+    // LAYER B — Help Desk intake: help submissions gain kind/subject/business;
+    // plain leads send exactly what they sent before (subject dropped).
+    if (data.interest === 'help') {
+      if (!data.subject) {
+        note('Please add a short subject so Jon knows what the help is about.', true);
+        return;
+      }
+      data.kind = 'help';
+      data.business = 'travels';
+    } else {
+      delete data.subject;
     }
 
     if (!COMMAND_CENTER_URL) {
@@ -69,7 +110,8 @@ var COMMAND_CENTER_URL = "https://script.google.com/macros/s/AKfycbw_qVZWlqwZgmK
     form.outerHTML =
       '<div class="form-success"><h3>Thanks, ' + first + '! 🎉</h3>' +
       '<p>Your request is in. Jon will reach out personally — usually within a day.</p>' +
-      '<p class="form-note">Can\'t wait? Call or text <a href="tel:+18123064385"><strong>812.306.4385</strong></a>.</p></div>';
+      '<p class="form-note">Can\'t wait? Call or text <a href="tel:+18123064385"><strong>812.306.4385</strong></a>.</p>' +
+      '<p class="form-note"><a href="ticket-status.html">Check your ticket status here</a>.</p></div>';
   }
 
   function escapeHtml(s) {
